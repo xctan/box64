@@ -326,8 +326,13 @@ NTSTATUS WINAPI BTCpuResetToConsistentState(EXCEPTION_POINTERS* ptrs)
             addr = ULongToPtr(rec->ExceptionInformation[1]);
 
         if (addr) {
-            unprotectDB((uintptr_t)addr, 1, 1); // unprotect 1 byte... But then, the whole page will be unprotected
-            NtContinue(ctx, FALSE);
+            prot = getProtection((uintptr_t)addr);
+            if (prot & PROT_DYNAREC) {
+                unprotectDB((uintptr_t)addr, 1, 1); // unprotect 1 byte... But then, the whole page will be unprotected
+                NtContinue(ctx, FALSE);
+            } else if (prot & PROT_WRITE) {
+                NtContinue(ctx, FALSE);
+            }
         }
     }
 
