@@ -8,7 +8,9 @@
 .align 4
 
 .global arm64_epilog
+.global "#arm64_epilog"
 
+"#arm64_epilog":
 arm64_epilog:
     str     x10, [x0, (8 *  0)]          /* RAX */
     str     x11, [x0, (8 *  1)]          /* RCX */
@@ -29,6 +31,8 @@ arm64_epilog:
     str     x7,  [x0, (8 * 16)]          /* Flags */
     str     x27, [x0, (8 * 17)]          /* RIP */
 .global arm64_epilog_restore
+.global "#arm64_epilog_restore"
+"#arm64_epilog_restore":
 arm64_epilog_restore:                    /* guest registers already in emu */
     /* Pop this activation's CALLRET sentinel, back to the parent's */
     ldr     x4, [x0, #BOX64EC_EMU_CALLRET_SP_TOP_OFFSET]

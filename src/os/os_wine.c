@@ -14,14 +14,14 @@
 #ifdef BOX64EC
 extern void Box64EC_InternalMapEnter(void);
 extern void Box64EC_InternalMapLeave(void);
-NTSTATUS WINAPI NtAllocateVirtualMemoryEx(HANDLE, PVOID*, SIZE_T*, ULONG, ULONG, MEM_EXTENDED_PARAMETER*, ULONG);
-NTSTATUS WINAPI RtlAddGrowableFunctionTable(void**, PRUNTIME_FUNCTION, DWORD, DWORD, ULONG_PTR, ULONG_PTR);
-void WINAPI RtlDeleteGrowableFunctionTable(void*);
+NTSYSAPI NTSTATUS WINAPI NtAllocateVirtualMemoryEx(HANDLE, PVOID*, SIZE_T*, ULONG, ULONG, MEM_EXTENDED_PARAMETER*, ULONG);
+NTSYSAPI NTSTATUS WINAPI RtlAddGrowableFunctionTable(void**, PRUNTIME_FUNCTION, DWORD, DWORD, ULONG_PTR, ULONG_PTR);
+NTSYSAPI void WINAPI RtlDeleteGrowableFunctionTable(void*);
 #endif
 
 #define HandleToULong(h) ((ULONG)(ULONG_PTR)(h))
 
-NTSTATUS WINAPI NtYieldExecution(void);
+NTSYSAPI NTSTATUS WINAPI NtYieldExecution(void);
 
 int box64_isAddressSpace32 = 0;
 

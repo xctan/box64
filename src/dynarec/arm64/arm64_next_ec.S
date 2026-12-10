@@ -36,11 +36,17 @@
 #endif
 
 .global arm64_next
+.global "#arm64_next"
 .global arm64_next_invalid
+.global "#arm64_next_invalid"
 .global arm64_ec_native_exit_direct
+.global "#arm64_ec_native_exit_direct"
 .global arm64_ec_fast_forward
+.global "#arm64_ec_fast_forward"
 .global arm64_ec_fast_forward_direct
+.global "#arm64_ec_fast_forward_direct"
 .global arm64_ec_fast_resume
+.global "#arm64_ec_fast_resume"
 
 /* Spill the guest registers of the JIT map to emu (x0) */
 .macro save_guest_regs
@@ -101,11 +107,14 @@
 .endm
 
     .8byte  0   // NULL pointer before arm64_next, for getDB
+.set "#arm64_next", arm64_next
 next_linker arm64_next, LinkNext
+.set "#arm64_next_invalid", arm64_next_invalid
 next_linker arm64_next_invalid, LinkNextInvalid
 
 /* Jump table entry of a native target: leave the JIT without LinkNext */
     .8byte  0   // NULL pointer before the entry, for getDB
+"#arm64_ec_native_exit_direct":
 arm64_ec_native_exit_direct:
     stp     x29, x30, [sp, #-16]!
     sub     sp,  sp,  #16
@@ -123,9 +132,11 @@ arm64_ec_native_exit_direct_end:
 /* Call a native function without leaving the JIT: a tagged record on the CALLRET
  * stack marks the call, RetToEntryThunk matches it and resumes at arm64_ec_fast_resume. */
     .8byte  0   // NULL pointer before the entry, for getDB
+"#arm64_ec_fast_forward_direct":
 arm64_ec_fast_forward_direct:
     save_guest_regs
 arm64_ec_fast_forward_direct_end:
+"#arm64_ec_fast_forward":
 arm64_ec_fast_forward:
     /* every call: x64 alignment, return address not EC code, nothing pending */
     tbz     x20, #3, arm64_ec_native_exit_direct
@@ -215,6 +226,7 @@ arm64_ec_fast_forward_stack_switch:
     b       ExitFunctionEC
 
 /* RetToEntryThunk matched the record: x9 = guest return RIP, x12 = record */
+"#arm64_ec_fast_resume":
 arm64_ec_fast_resume:
     ldr     x6, [x18, #0x1788]
     ldr     x6, [x6, #0x30]              /* EmulatorData[EC_DATA_EMU] */

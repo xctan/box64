@@ -10,12 +10,15 @@
 
 .extern arm64_epilog
 .global arm64_prolog
+.global "#arm64_prolog"
 .global arm64_prolog_callback
+.global "#arm64_prolog_callback"
 
 /* arm64_prolog_callback is arm64_prolog plus one CALLRET pair, so the final RET of a
  * native to x64 callback goes straight to arm64_epilog. */
 .macro define_prolog name, callback
 .seh_proc \name
+"#\name":
 \name:
     /* The JIT chunks register unwind codes for this same 160-byte frame, keep
      * both in sync. [sp] keeps the parent's JIT frame, [sp, #8] its CALLRET sentinel. */

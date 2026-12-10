@@ -547,6 +547,8 @@ enter_native_resume:
 
     /* __os_arm64x_dispatch_call_no_redirect - exit thunk enters x64 (RIP in x9) */
     .globl ExitToX64
+    .globl "#ExitToX64"
+"#ExitToX64":
 ExitToX64:
     /* Push LR as the x64 return address. */
     mov     w6, #1                       /* trace route: ExitToX64 */
@@ -668,6 +670,8 @@ RetToEntryThunk:
 
     /* BeginSimulation - KiUserEmulationDispatcher resume (ContextAmd64 filled) */
     .globl BeginSimulation
+    .globl "#BeginSimulation"
+"#BeginSimulation":
 BeginSimulation:
     ldr     x17, [x18, #0x1788]
     mov     w16, #1
@@ -686,7 +690,9 @@ BeginSimulation:
 
     /* Complete BeginSimulation without another call after restoring guest SP.
      * x0 = ContextAmd64, x1 = native target, x2 = native callback SP. */
+    .globl Box64EC_FinishBeginSimulation
     .globl "#Box64EC_FinishBeginSimulation"
+Box64EC_FinishBeginSimulation:
 "#Box64EC_FinishBeginSimulation":
     mov     x16, x0
     mov     x15, x1
@@ -748,8 +754,12 @@ BeginSimulation:
      * Check the doorbell before SP mutation so
      * suspend resume can safely re-run target resolution. */
     .globl ExitFunctionEC
+    .globl "#ExitFunctionEC"
     .globl ExitFunctionSuspendPoint
+    .globl "#ExitFunctionSuspendPoint"
     .globl ExitFunctionSuspendResumePoint
+    .globl "#ExitFunctionSuspendResumePoint"
+"#ExitFunctionEC":
 ExitFunctionEC:
     /* Clear AFP NEP+AH - native EC code will not expect them */
     mrs     x17, fpcr
@@ -769,6 +779,7 @@ ExitFunctionEC:
     ldr     w16, [x16]
     cbnz    w16, ExitFunctionSuspendPoint
 
+"#ExitFunctionSuspendResumePoint":
 ExitFunctionSuspendResumePoint:
     mov     x17, x9                      /* native target */
 
@@ -809,12 +820,15 @@ ExitFunctionSuspendResumePoint:
     br      x17
 
     /* Suspend trap - ResetToConsistentState redirects Pc to resume point */
+"#ExitFunctionSuspendPoint":
 ExitFunctionSuspendPoint:
     brk     #0xCAFE
 
     /* Continue into KiUser (or any PC) with SP = frame.
      * x0 = PC, x1 = SP. Used by STATUS_EMULATION_SYSCALL (H62). */
     .globl Box64EC_JumpSetStack
+    .globl "#Box64EC_JumpSetStack"
+"#Box64EC_JumpSetStack":
 Box64EC_JumpSetStack:
     mov     sp, x1
     br      x0
@@ -824,6 +838,8 @@ Box64EC_JumpSetStack:
     /* x0 = ARM64_NT_CONTEXT*, x1 = Alert                                  */
     /* ------------------------------------------------------------------ */
     .globl Box64EC_NtContinueNative
+    .globl "#Box64EC_NtContinueNative"
+"#Box64EC_NtContinueNative":
 Box64EC_NtContinueNative:
     adrp    x16, Box64EC_WineSyscallDispatcher
     ldr     x16, [x16, :lo12:Box64EC_WineSyscallDispatcher]
@@ -844,6 +860,8 @@ Box64EC_NtContinueNative:
     /* x28 are never live in C here.                                       */
     /* ------------------------------------------------------------------ */
     .globl Box64EC_SetJmp
+    .globl "#Box64EC_SetJmp"
+"#Box64EC_SetJmp":
 Box64EC_SetJmp:
     stp     x19, x20, [x0, #0x00]
     stp     x21, x22, [x0, #0x10]
@@ -859,6 +877,8 @@ Box64EC_SetJmp:
     ret
 
     .globl Box64EC_LongJmp
+    .globl "#Box64EC_LongJmp"
+"#Box64EC_LongJmp":
 Box64EC_LongJmp:
     ldp     x19, x20, [x0, #0x00]
     ldp     x21, x22, [x0, #0x10]
