@@ -273,6 +273,12 @@ void EmuRun(x64emu_t* emu, int use_dynarec, int no_alt)
             skip = 1;
         } else
             R_RIP = (uintptr_t)getAlternate((void*)R_RIP);
+        #ifdef BOX64EC
+        if (Box64EC_IsEcCode(R_RIP)) {
+            Box64EC_RequestExitToNative(emu, R_RIP);
+            break;
+        }
+        #endif
         if(!BOX64ENV(dynarec) || !use_dynarec)
             Run(emu, 0);
         else {
