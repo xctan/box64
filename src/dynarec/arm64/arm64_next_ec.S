@@ -219,6 +219,7 @@ arm64_ec_fast_forward:
     ldr     x21, [x0, (8 * 14)]          /* R14 */
     ldr     x22, [x0, (8 * 15)]          /* R15 */
     ldr     x0,  [x0, (8 *  1)]          /* RCX, last: x0 was emu */
+    ldr     x23, [sp, #72]               /* restore host ARM64EC blocked x23 saved by arm64_prolog */
     mov     x9,  x15                     /* ExitFunctionEC target */
     mov     x30, x15                     /* unwind destination after the stack switch */
 arm64_ec_fast_forward_stack_switch:
