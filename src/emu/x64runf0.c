@@ -331,15 +331,16 @@ uintptr_t RunF0(x64emu_t *emu, rex_t rex, uintptr_t addr)
                     } else {
                         if(((uintptr_t)ED)&3) {
                             do {
-                                tmp32u = ED->q[0] & ~0xffLL;
+                                tmp32u = ED->dword[0] & ~0xff;
                                 tmp32u |= native_lock_read_b(ED);
-                                cmp64(emu, R_RAX, tmp32u);
+                                cmp32(emu, R_EAX, tmp32u);
                                 if(ACCESS_FLAG(F_ZF)) {
                                     tmp32s = native_lock_write_b(ED, GD->dword[0]&0xff);
                                     if(!tmp32s)
                                         ED->dword[0] = GD->dword[0];
                                 } else {
                                     R_EAX = tmp32u;
+                                    emu->regs[_AX].dword[1] = 0;
                                     tmp32s = 0;
                                 }
                             } while(tmp32s);
@@ -869,10 +870,18 @@ uintptr_t RunF0(x64emu_t *emu, rex_t rex, uintptr_t addr)
                     GETGD;
 #if defined(DYNAREC) && !defined(TEST_INTERPRETER)
                     if(rex.w) {
-                        do {
-                            tmp64u = native_lock_read_dd(ED);
+                        if(((uintptr_t)ED)&7) {
+                            pthread_mutex_lock(&my_context->mutex_lock);
+                            tmp64u = ED->q[0];
                             tmp64u2 = add64(emu, tmp64u, GD->q[0]);
-                        } while(native_lock_write_dd(ED, tmp64u2));
+                            ED->q[0] = tmp64u2;
+                            pthread_mutex_unlock(&my_context->mutex_lock);
+                        } else {
+                            do {
+                                tmp64u = native_lock_read_dd(ED);
+                                tmp64u2 = add64(emu, tmp64u, GD->q[0]);
+                            } while(native_lock_write_dd(ED, tmp64u2));
+                        }
                         GD->q[0] = tmp64u;
                     } else {
                         if(((uintptr_t)ED)&3) {
