@@ -1039,7 +1039,7 @@ void UpdateFlags(x64emu_t* emu)
         case d_shl8:
             cnt = emu->op2.u8 & 0x1f;
             if (cnt > 0) {
-                cc = emu->op1.u8 & (1 << (8 - cnt));
+                cc = (cnt <= 8) ? (emu->op1.u8 & (1u << (8 - cnt))) : 0;
                 CONDITIONAL_SET_FLAG(cc, F_CF);
                 CONDITIONAL_SET_FLAG(!emu->res.u8, F_ZF);
                 CONDITIONAL_SET_FLAG(emu->res.u8 & 0x80, F_SF);
@@ -1056,7 +1056,7 @@ void UpdateFlags(x64emu_t* emu)
         case d_shl16:
             cnt = emu->op2.u16 & 0x1f;
             if (cnt > 0) {
-                cc = emu->op1.u16 & (1 << (16 - cnt));
+                cc = (cnt <= 16) ? (emu->op1.u16 & (1u << (16 - cnt))) : 0;
                 CONDITIONAL_SET_FLAG(cc, F_CF);
                 CONDITIONAL_SET_FLAG(!emu->res.u16, F_ZF);
                 CONDITIONAL_SET_FLAG(emu->res.u16 & 0x8000, F_SF);
@@ -1073,7 +1073,7 @@ void UpdateFlags(x64emu_t* emu)
         case d_shl32:
             cnt = emu->op2.u32 & 0x1f;
             if (cnt > 0) {
-                cc = emu->op1.u32 & (1 << (32 - cnt));
+                cc = emu->op1.u32 & (1u << (32 - cnt));
                 CONDITIONAL_SET_FLAG(cc, F_CF);
                 CONDITIONAL_SET_FLAG(!emu->res.u32, F_ZF);
                 CONDITIONAL_SET_FLAG(emu->res.u32 & 0x80000000, F_SF);
