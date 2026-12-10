@@ -154,12 +154,16 @@ void context_to_emu(ARM64EC_NT_CONTEXT* context, x64emu_t* emu)
         emu->df = d_none;
     }
     if ((context->ContextFlags & CONTEXT_SEGMENTS) == CONTEXT_SEGMENTS) {
-        R_CS = context->AMD64_SegCs;
-        R_DS = context->AMD64_SegDs;
-        R_ES = context->AMD64_SegEs;
-        R_FS = context->AMD64_SegFs;
-        R_GS = context->AMD64_SegGs;
-        R_SS = context->AMD64_SegSs;
+        R_CS = context->AMD64_SegCs ? context->AMD64_SegCs : 0x33;
+        R_DS = context->AMD64_SegDs ? context->AMD64_SegDs : 0x2b;
+        R_ES = context->AMD64_SegEs ? context->AMD64_SegEs : 0x2b;
+        R_FS = context->AMD64_SegFs ? context->AMD64_SegFs : 0x53;
+        R_GS = context->AMD64_SegGs ? context->AMD64_SegGs : 0x2b;
+        R_SS = context->AMD64_SegSs ? context->AMD64_SegSs : 0x2b;
+    } else if (!R_CS) {
+        R_CS = 0x33;
+        R_DS = R_ES = R_GS = R_SS = 0x2b;
+        R_FS = 0x53;
     }
     if ((context->ContextFlags & CONTEXT_FLOATING_POINT) ==
         CONTEXT_FLOATING_POINT) {
@@ -350,6 +354,12 @@ void merge_unmapped_context_from_emu(x64emu_t* emu,
                                      ARM64EC_NT_CONTEXT* context)
 {
     merge_eflags_from_emu(emu, context);
+    if (!context->AMD64_SegCs) context->AMD64_SegCs = R_CS ? R_CS : 0x33;
+    if (!context->AMD64_SegDs) context->AMD64_SegDs = R_DS ? R_DS : 0x2b;
+    if (!context->AMD64_SegEs) context->AMD64_SegEs = R_ES ? R_ES : 0x2b;
+    if (!context->AMD64_SegFs) context->AMD64_SegFs = R_FS ? R_FS : 0x53;
+    if (!context->AMD64_SegGs) context->AMD64_SegGs = R_GS ? R_GS : 0x2b;
+    if (!context->AMD64_SegSs) context->AMD64_SegSs = R_SS ? R_SS : 0x2b;
     context->AMD64_ControlWord = emu->cw.x16;
     context->AMD64_StatusWord = x87_status_word(emu);
     uint8_t tag = x87_abridged_tag(emu);

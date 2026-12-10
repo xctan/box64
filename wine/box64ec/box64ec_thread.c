@@ -72,6 +72,14 @@ NTSTATUS WINAPI ThreadInit(void)
     emu->sbiidx[4] = &emu->zero;
     emu->x64emu_parity_tab = x86emu_parity_tab;
     reset_fpu(emu);
+    emu->segs[_CS] = 0x33;
+    emu->segs[_DS] = 0x2b;
+    emu->segs[_ES] = 0x2b;
+    emu->segs[_FS] = 0x53;
+    emu->segs[_GS] = 0x2b;
+    emu->segs[_SS] = 0x2b;
+    emu->eflags.x64 = 0x202;
+    emu->mxcsr.x32 = 0x1f80;
     emu->win64_teb = (uint64_t)NtCurrentTeb();
     emu->segs_offs[_GS] = (uintptr_t)emu->win64_teb;
 
