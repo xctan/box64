@@ -404,7 +404,7 @@ uintptr_t Run66(x64emu_t *emu, rex_t rex, uintptr_t addr, int *step)
     case 0x9D:                              /* POPFW */
         CHECK_FLAGS(emu);
         emu->eflags.x64 &=0xffff0000;
-        emu->eflags.x64 |= (Pop16(emu) & 0x3F7FD7) | 0x2;
+        emu->eflags.x64 |= (Pop16(emu) & 0x7FD7) | 0x202;
         break;
 
     case 0xA1:                      /* MOV EAX,Od */

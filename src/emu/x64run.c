@@ -211,6 +211,8 @@ x64emurun:
                 R_RIP = addr;
                 goto fini;
             }
+            if(!tf && ACCESS_FLAG(F_TF))
+                emu->flags.no_tf = 1;
             tf = ACCESS_FLAG(F_TF);
             #endif
         } else
