@@ -1539,7 +1539,8 @@ int MmaplistAddBlock_internal(mmaplist_t* list, void* map, void* orig, size_t si
     // relocate the pointers
     if(delta) {
         list->chunks[i]->block = ((void*)list->chunks[i]->block) + delta;
-        list->chunks[i]->first += delta;
+        if(list->chunks[i]->first)
+            list->chunks[i]->first += delta;
     }
     // relocate all allocated dynablocks
     void* p = list->chunks[i]->block;
