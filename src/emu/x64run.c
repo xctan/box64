@@ -1077,9 +1077,9 @@ x64emurun:
                 R_RDI += tmp8s;
                 R_RSI += tmp8s;
                 --tmp64u;
+                if(rex.rep)
+                    R_RCX = tmp64u;
             }
-            if(rex.rep)
-                R_RCX = tmp64u;
             break;
         case 0xA5:              /* (REP) MOVSD */
             tmp8s = ACCESS_FLAG(F_DF)?-1:+1;
